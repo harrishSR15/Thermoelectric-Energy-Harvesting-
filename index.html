@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Thermoelectric Energy Harvesting Simulation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #ffffff;
+            margin: 20px;
+            text-align: center;
+        }
+
+        .block {
+            display: inline-block;
+            border: 2px solid #000;
+            padding: 20px;
+            margin: 20px;
+            width: 200px;
+            background: #f9f9f9;
+        }
+
+        .arrow {
+            font-size: 40px;
+            animation: flow 1s infinite;
+        }
+
+        @keyframes flow {
+            0% { opacity: 0.2; }
+            50% { opacity: 1; }
+            100% { opacity: 0.2; }
+        }
+
+        .row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Bulb Style */
+        .bulb {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid black;
+            background: #ddd;
+            position: relative;
+            margin-left: 20px;
+            transition: 0.3s;
+        }
+
+        .bulb.on {
+            background: yellow;
+            box-shadow: 0 0 20px yellow;
+        }
+
+        .bulb::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 25px;
+            width: 30px;
+            height: 20px;
+            background: #444;
+            border-radius: 5px;
+        }
+
+        .valuebox {
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Thermoelectric Energy Harvesting Simulation</h1>
+
+<h3>Adjust Temperature Difference (ΔT)</h3>
+<input type="range" id="deltaT" min="0" max="100" value="20" />
+<p>ΔT: <span id="deltaTValue">20</span> °C</p>
+
+<div class="row">
+    <div class="block">
+        🔥 <br> Heat Source <br>(Engine Exhaust)
+    </div>
+
+    <div class="arrow">➡</div>
+
+    <div class="block">
+        ΔT → TEG <br><br>
+        <div class="valuebox">TEG Voltage: <span id="tegVolt">0.4</span> V</div>
+    </div>
+
+    <div class="arrow">➡</div>
+
+    <div class="block">
+        DC-DC Boost Converter <br><br>
+        <div class="valuebox">Boost Output: <span id="boostVolt">3.3</span> V</div>
+    </div>
+
+    <div class="arrow">➡</div>
+
+    <div class="block">
+        Supercapacitor <br><br>
+        Charge: <span id="capLevel">42</span>%
+    </div>
+
+    <div class="arrow">➡</div>
+
+    <div class="block">
+        Rechargeable Battery <br><br>
+        Charge: <span id="batLevel">55</span>%
+    </div>
+
+    <div class="arrow">➡</div>
+
+    <!-- Bulb -->
+    <div id="bulb" class="bulb"></div>
+</div>
+
+<br><br>
+
+<!-- NEW BUTTON -->
+<button onclick="turnOnBulb()">ON Bulb</button>
+
+<script>
+let loadOn = false;
+let cap = 42;
+let bat = 55;
+
+// New function
+function turnOnBulb() {
+    loadOn = true;
+    document.getElementById("bulb").classList.add("on");
+}
+
+setInterval(() => {
+
+    let dT = document.getElementById("deltaT").value;
+    document.getElementById("deltaTValue").innerText = dT;
+
+    // TEG voltage model
+    let tegVoltage = (dT * 0.02).toFixed(2);
+    document.getElementById("tegVolt").innerText = tegVoltage;
+
+    // Boost converter
+    let boostVolt = tegVoltage > 0.15 ? 3.3 : 0;
+    document.getElementById("boostVolt").innerText = boostVolt.toFixed(1);
+
+    // Charging
+    if (boostVolt > 1) {
+        if (cap < 100) cap += 0.1;
+        else if (bat < 100) bat += 0.05;
+    }
+
+    // If bulb ON, discharge supercap/battery
+    if (loadOn) {
+        if (cap > 0) cap -= 0.3;
+        else if (bat > 0) bat -= 0.2;
+    }
+
+    document.getElementById("capLevel").innerText = cap.toFixed(0);
+    document.getElementById("batLevel").innerText = bat.toFixed(0);
+
+}, 100);
+</script>
+
+</body>
+</html>
